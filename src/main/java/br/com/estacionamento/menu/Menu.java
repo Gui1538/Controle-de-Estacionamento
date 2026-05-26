@@ -1,6 +1,5 @@
 package br.com.estacionamento.menu;
 
-
 import br.com.estacionamento.service.EstacionamentoService;
 
 import java.util.ArrayList;
@@ -9,7 +8,8 @@ import java.util.Scanner;
 
 public class Menu {
 
-    private static final Scanner sc = new Scanner(System.in);
+    private static final int TOTAL_VAGAS = 50;
+    private static final Scanner sc      = new Scanner(System.in);
     private static final EstacionamentoService service = new EstacionamentoService();
 
     public static void exibirMenu() {
@@ -18,13 +18,12 @@ public class Menu {
                 ========= SISTEMA DE ESTACIONAMENTO =========
                  1  Adicionar veículo
                  2  Listar veículos
-                 3  Realocar veiculo
+                 3  Realocar veículo
                  4  Remover veículo
                  0  Sair
                 ==============================================""");
         System.out.print("Escolha uma opção: ");
     }
-
 
     public static int lerOpcao() {
         int op = sc.nextInt();
@@ -43,7 +42,7 @@ public class Menu {
         }
     }
 
-    public static void adicionarVeiculo() {
+    private static void adicionarVeiculo() {
         System.out.print("Nome do proprietário: ");
         String nome = sc.nextLine();
         System.out.print("CPF: ");
@@ -56,22 +55,25 @@ public class Menu {
         String modelo = sc.nextLine();
         System.out.print("Tipo: ");
         String tipo = sc.nextLine();
+
+        exibirVagas(TOTAL_VAGAS);
         System.out.print("Vaga: ");
         int vaga = sc.nextInt();
         sc.nextLine();
 
-        service.adicionar(nome, cpf, placa, marca, modelo, tipo, vaga);
+        if (service.adicionar(nome, cpf, placa, marca, modelo, tipo, vaga)) {
+            System.out.println("Veículo adicionado com sucesso!");
+        } else {
+            System.out.println("ERRO: Não foi possível adicionar o veículo.");
+        }
     }
 
     private static void editarVeiculo() {
-
-        final int TOTAL_VAGAS = 50;
-
         System.out.print("CPF do proprietário: ");
         String cpf = sc.nextLine();
 
-        if(!service.existeCliente(cpf)){
-            System.out.println("ERRO: CPF nao encontrado");
+        if (!service.existeCliente(cpf)) {
+            System.out.println("ERRO: CPF não encontrado.");
             return;
         }
 
@@ -79,8 +81,8 @@ public class Menu {
         String placa = sc.nextLine();
 
         String dados = service.buscarDadosVeiculo(cpf, placa);
-        if(dados == null){
-            System.out.println("ERRO: Veiculo nao encontrado para este CPF e placa.");
+        if (dados == null) {
+            System.out.println("ERRO: Veículo não encontrado para este CPF e placa.");
             return;
         }
 
@@ -90,50 +92,46 @@ public class Menu {
         exibirVagas(TOTAL_VAGAS);
 
         while (true) {
-            System.out.print("\nDigite o numero da nova vaga: ");
+            System.out.print("\nDigite o número da nova vaga: ");
             int novaVaga;
             try {
                 novaVaga = Integer.parseInt(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("ERRO: Digite um numero valido!");
+                System.out.println("ERRO: Digite um número válido!");
                 continue;
             }
 
             if (novaVaga < 1 || novaVaga > TOTAL_VAGAS) {
-                System.out.println("ERRO: Vaga invalida. Escolha entre 1 e " + TOTAL_VAGAS + ".");
-                exibirVagas(TOTAL_VAGAS);
+                System.out.println("ERRO: Vaga inválida. Escolha entre 1 e " + TOTAL_VAGAS + ".");
                 continue;
             }
 
             if (service.vagaOcupada(novaVaga)) {
-                System.out.println("ERRO: Vaga " + novaVaga + " ja esta ocupada.");
-                exibirVagas(TOTAL_VAGAS);
+                System.out.println("ERRO: Vaga " + novaVaga + " já está ocupada.");
                 continue;
             }
 
             if (service.realocarVeiculo(placa, novaVaga)) {
-                System.out.println("\nVeiculo realocado com sucesso para a vaga " + novaVaga + "!");
-                break;
+                System.out.println("\nVeículo realocado com sucesso para a vaga " + novaVaga + "!");
             } else {
-                System.out.println("ERRO: Nao foi possivel realocar o veiculo.");
-                break;
+                System.out.println("ERRO: Não foi possível realocar o veículo.");
             }
+            break;
         }
-
     }
 
-    private static void exibirVagas(int total){
+    private static void exibirVagas(int total) {
         List<Integer> ocupadas = service.vagasOcupadas();
-        List<Integer> livres = new ArrayList<>();
+        List<Integer> livres   = new ArrayList<>();
 
-        for(int i = 1; i <= total; i++){
-            if(!ocupadas.contains(i)) livres.add(i);
+        for (int i = 1; i <= total; i++) {
+            if (!ocupadas.contains(i)) livres.add(i);
         }
 
         System.out.println("======== VAGAS ========");
         System.out.println("Total:    " + total);
         System.out.println("Ocupadas: " + ocupadas.size() + " -> " + ocupadas);
-        System.out.println("Livres:   " + livres.size() + " -> " + livres);
+        System.out.println("Livres:   " + livres.size()   + " -> " + livres);
         System.out.println("========================");
     }
 
@@ -141,14 +139,10 @@ public class Menu {
         System.out.print("CPF do proprietário: ");
         String cpf = sc.nextLine();
 
-        if(service.remover(cpf)){
-            System.out.println("Veiculo removido com sucesso!");
-        }else{
-            System.out.println("ERRO: CPF nao encontrado.");
+        if (service.remover(cpf)) {
+            System.out.println("Veículo removido com sucesso!");
+        } else {
+            System.out.println("ERRO: CPF não encontrado.");
         }
     }
-
-
-
-
 }

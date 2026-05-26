@@ -8,18 +8,12 @@ public class Estacionamento {
     private LocalDateTime entrada;
 
     public Estacionamento(int vaga, String placa) {
-        this.vaga = vaga;
-        this.placa = placa;
+        this.vaga    = vaga;
+        this.placa   = placa;
         this.entrada = LocalDateTime.now();
     }
 
-    public int getVaga(){
-        return vaga;
-    }
-    public String getPlaca() {
-        return placa;
-    }
-    public LocalDateTime getEntrada() {
-        return entrada;
-    }
+    public int getVaga()              { return vaga; }
+    public String getPlaca()          { return placa; }
+    public LocalDateTime getEntrada() { return entrada; }
 }
